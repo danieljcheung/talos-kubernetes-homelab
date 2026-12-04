@@ -1,0 +1,42 @@
+# The existing default Longhorn external backup target must be available first.
+# Both media and dedicated PG volumes opt in through mean-bao-longhorn only.
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: mean-bao-daily-snapshot
+  namespace: longhorn-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "-25"
+  labels:
+    app.kubernetes.io/part-of: mean-bao-library
+spec:
+  # Longhorn recurring schedules use UTC; the catalog dump runs at 03:00 UTC.
+  cron: "0 4 * * *"
+  task: snapshot
+  groups:
+    - mean-bao-library
+  retain: 7
+  concurrency: 1
+  labels:
+    application: mean-bao-library
+---
+apiVersion: longhorn.io/v1beta2
+kind: RecurringJob
+metadata:
+  name: mean-bao-daily-backup
+  namespace: longhorn-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "-25"
+  labels:
+    app.kubernetes.io/part-of: mean-bao-library
+spec:
+  cron: "0 5 * * *"
+  task: backup
+  groups:
+    - mean-bao-library
+  retain: 14
+  concurrency: 1
+  parameters:
+    full-backup-interval: "7"
+  labels:
+    application: mean-bao-library
