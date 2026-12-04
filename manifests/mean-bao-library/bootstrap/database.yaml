@@ -1,0 +1,39 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: mean-bao-db
+  namespace: mean-bao-library
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  labels:
+    app.kubernetes.io/part-of: mean-bao-library
+spec:
+  instances: 1
+  # Official CloudNativePG PostgreSQL 18 system-trixie catalog, 2026-11-30.
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-202611300810-system-trixie@sha256:bd21f0fc02b23e32e05f17102d6facd6c55c5fcde38687b2c1ccbeebd306788f
+  enableSuperuserAccess: false
+  bootstrap:
+    initdb:
+      database: mean_bao
+      owner: mean_bao
+  storage:
+    storageClass: mean-bao-longhorn
+    size: 5Gi
+  postgresql:
+    parameters:
+      max_connections: "40"
+      shared_buffers: 128MB
+      work_mem: 4MB
+      maintenance_work_mem: 64MB
+    pg_hba:
+      - hostnossl all all all reject
+  seccompProfile:
+    type: RuntimeDefault
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi

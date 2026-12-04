@@ -1,0 +1,22 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: mean-bao-longhorn
+  annotations:
+    argocd.argoproj.io/sync-wave: "-20"
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  labels:
+    app.kubernetes.io/part-of: mean-bao-library
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
+parameters:
+  numberOfReplicas: "2"
+  # Hard node separation: never place both copies on the same node.
+  replicaSoftAntiAffinity: disabled
+  dataLocality: disabled
+  fsType: ext4
+  backupTargetName: default
+  # Longhorn requires a JSON string, not a YAML array; no default-group membership.
+  recurringJobSelector: '[{"name":"mean-bao-library","isGroup":true}]'

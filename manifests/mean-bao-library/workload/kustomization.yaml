@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Private application stage; ../production adds the public route after data checks.
+# Explicit resource namespaces preserve Longhorn's longhorn-system namespace.
+resources:
+  - ../bootstrap
+  - deployment.yaml
+  - service.yaml
+  - backup-cronjob.yaml
+  - prometheusrule.yaml
+
+images:
+  - name: ghcr.io/danieljcheung/mean-bao-library
+    digest: sha256:07ca4a20b13bbbc337409ead996bfd52e676ca1dec0724cd79e6ad557bf4ca1b
